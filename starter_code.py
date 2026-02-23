@@ -33,7 +33,16 @@ def bubble_sort(arr):
     # Hint: Use nested loops - outer loop for passes, inner loop for comparisons
     # Hint: Compare adjacent elements and swap if left > right
     
-    pass  # Delete this and write your code
+    n = len(arr)
+    for i in range(n):
+        swap = False
+        for j in range(0, n-i-1):
+            if arr[j] > arr[j+1]:
+                arr[j], arr[j+1] = arr[j+1], arr[j]
+                swap = True
+        if not swap:
+            break
+    return arr
 
 
 def selection_sort(arr):
@@ -55,7 +64,16 @@ def selection_sort(arr):
     # TODO: Implement selection sort
     # Hint: Find minimum element in unsorted portion, swap it with first unsorted element
     
-    pass  # Delete this and write your code
+    arr = arr.copy()
+    n = len(arr)
+
+    for i in range(n):
+        min = i
+        for j in range(i+1, n):
+            if arr[j] < arr[min]:
+                min = j
+        arr[i], arr[min] = arr[min], arr[i]
+    return arr
 
 
 def insertion_sort(arr):
@@ -77,7 +95,14 @@ def insertion_sort(arr):
     # TODO: Implement insertion sort
     # Hint: Start from second element, insert it into correct position in sorted portion
     
-    pass  # Delete this and write your code
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i-1
+        while j >= 0 and key < arr[j]:
+            arr[j+1] = arr[j]
+            j -= 1
+        arr[j+1] = key
+    return arr
 
 
 def merge_sort(arr):
@@ -101,8 +126,30 @@ def merge_sort(arr):
     # Hint: Recursive case - split array in half, sort each half, merge sorted halves
     # Hint: You'll need a helper function to merge two sorted arrays
     
-    pass  # Delete this and write your code
+    if len(arr) <= 1:
+        return arr
+    # split array
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    # merge sorted halves
+    result = []
+    i = j = 0
 
+    # compare left and right to smallest
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]: 
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    # add remaining
+    result.extend(left[i:])
+    result.extend(right[j:])
+  
+    return result
 
 # ============================================================================
 # PART 2: STABILITY DEMONSTRATION
@@ -142,9 +189,83 @@ def demonstrate_stability():
     
     # TODO: Test each algorithm and update results dictionary with "Stable" or "Unstable"
     
-    return results
+    def is_stable(sorted_products):
+        # all products with price 999
+        price_999_item = [r for r in sorted_products if r["price"] == 999]
+        price_999_pos = [r["original_position"] for r in price_999_item]
 
+        # all products with price 1999
+        price_1999_item = [r for r in sorted_products if r["price"] == 1999]
+        price_1999_pos = [r["original_position"] for r in price_1999_item]
 
+        stable_999 = price_999_pos == [1, 3]
+        stable_1999 = price_1999_pos == [0, 2, 4]
+        return stable_999 and stable_1999
+
+    # test bubble_sort
+    products_copy = [p.copy() for p in products]
+    n = len(products_copy)
+    for i in range(n):
+        swapped = False
+        for j in range(0, n-i-1):
+            if products_copy[j]["price"] > products_copy[j+1]["price"]:
+                products_copy[j], products_copy[j+1] = products_copy[j+1], products_copy[j]
+                swapped = True
+        if not swapped:
+            break
+    results["bubble_sort"] = "Stable" if is_stable(products_copy) else "Unstable"
+    
+    # test selection_sort
+    products_copy = [p.copy() for p in products]
+    n = len(products_copy)
+    for i in range(n):
+        min_idx = i
+        for j in range(i+1, n):
+            if products_copy[j]["price"] < products_copy[min_idx]["price"]:
+                min_idx = j
+        products_copy[i], products_copy[min_idx] = products_copy[min_idx], products_copy[i]
+    results["selection_sort"] = "Stable" if is_stable(products_copy) else "Unstable"
+    
+    # test insertion_sort
+    products_copy = [p.copy() for p in products]
+    for i in range(1, len(products_copy)):
+        key = products_copy[i]
+        j = i-1
+        while j >= 0 and key["price"] < products_copy[j]["price"]:
+            products_copy[j+1] = products_copy[j]
+            j -= 1
+        products_copy[j+1] = key
+    results["insertion_sort"] = "Stable" if is_stable(products_copy) else "Unstable"
+    
+    # test merge_sort
+    def merge_sort_products(arr):
+        if len(arr) <= 1:
+            return arr
+        
+        mid = len(arr) // 2
+        left = merge_sort_products(arr[:mid])
+        right = merge_sort_products(arr[mid:])
+        
+        result = []
+        i = j = 0
+        
+        while i < len(left) and j < len(right):
+            if left[i]["price"] <= right[j]["price"]:
+                result.append(left[i])
+                i += 1
+            else:
+                result.append(right[j])
+                j += 1
+        
+        result.extend(left[i:])
+        result.extend(right[j:])
+        return result
+    
+    products_copy = [p.copy() for p in products]
+    sorted_products = merge_sort_products(products_copy)
+    results["merge_sort"] = "Stable" if is_stable(sorted_products) else "Unstable"
+    
+    return results 
 # ============================================================================
 # PART 3: PERFORMANCE BENCHMARKING
 # ============================================================================
@@ -287,8 +408,8 @@ if __name__ == "__main__":
     
     # Uncomment these as you complete each part:
     
-    # test_sorting_correctness()
-    # benchmark_all_datasets()
-    # analyze_stability()
+    test_sorting_correctness()
+    benchmark_all_datasets()
+    analyze_stability()
     
     print("\n⚠ Uncomment the test functions in the main block to run benchmarks!")
